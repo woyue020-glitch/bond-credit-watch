@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>美元公司债｜候选与利差跟踪</title>
+<style>
+:root{font:16px/1.6 system-ui,sans-serif;color:#153338;background:#eef4f3}*{box-sizing:border-box}
+button{font:inherit}.signal-title{font-weight:800;color:#11393b}.signal-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:14px}.signal-grid>div{min-width:0}.signal-row{border-bottom:1px solid #e3efec;padding:10px 0;overflow-wrap:anywhere}.signal-row:last-child{border:0}.signal-row button{margin:0 0 3px;padding:0;border:0;background:none;text-align:left;cursor:pointer;text-decoration:underline;text-underline-offset:3px;color:#086258}.signal-row .track{margin-top:7px}.pill{display:inline-block;background:#d9eee9;color:#113b36;border-radius:14px;font-size:.8rem;padding:2px 8px}.signal-grid h3{margin:0;font-size:18px}.signal-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.signal-head h2{margin:0}body{margin:0 auto;padding:20px;max-width:1100px}h1{font-size:clamp(26px,5vw,44px);line-height:1.2;margin:8px 0 14px}h2{font-size:22px}a{color:#086258}header{padding:24px;background:#173e3e;color:#fff;border-radius:16px}header a{color:#b8f0db}p{margin:8px 0}.label{font-weight:800}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:14px 0}.card,section{background:white;border:1px solid #d8e6e3;border-radius:12px;padding:14px;margin-bottom:12px}.card strong{display:block;font-size:29px;color:#086258}.muted{color:#426263}.controls{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}.controls label{display:grid;gap:5px}.controls input,.controls select{font:inherit;padding:8px;border:1px solid #809b99;border-radius:8px;background:white;min-width:100px}.controls input[type=search]{width:min(256px,75vw)}.chart{display:grid;gap:8px}.barlabel{display:flex;justify-content:space-between;gap:10px}.track{height:10px;background:#edf2f0;border-radius:10px;position:relative}.bar{height:100%;background:#158478;border-radius:10px;position:absolute}.bar.neg{background:#a5562c}.zero{position:absolute;height:100%;width:1px;background:#3e5350}.scroll{overflow:auto}table{border-collapse:collapse;width:100%;font-size:.9rem}th,td{padding:8px 10px;text-align:left;border-bottom:1px solid #dee8e5;vertical-align:top}th{color:#426263;white-space:nowrap}footer{color:#426263;font-size:.9rem;margin:20px 0}summary{cursor:pointer}.small{font-size:.86rem}
+</style>
+<header><div>私人研究 · 公开来源样本 · 非全市场</div><h1>美元公司债｜候选与利差跟踪</h1><p id="stamp"></p><p>从 <a href="https://news.kilambi.com/leverage/bond-watch/">Kilambi Bond Watch</a> 的主题跟踪和比较基准表自动找债，不靠手填公司名单。此文件可离线打开，不会在浏览器里自动联网。</p></header>
+<section aria-labelledby="signal-title">
+<div class="signal-head"><h2 id="signal-title">本期值得关注的发行人</h2><span class="pill">自动筛出，不用搜索</span></div>
+<p class="muted">先在同评级大类、同期限里比较，再列出每个发行人最异常的一组。不是把所有债券从收益率最高排到最低。</p>
+<div class="signal-grid">
+<div><h3>现在的利差比同组高多少？</h3><p class="small muted" id="levelnote"></p><div id="level"></div></div>
+<div><h3>近期利差比同组多走阔多少？</h3><p class="small muted" id="changenote"></p><div id="change"></div></div>
+</div>
+<details><summary>为什么上榜？</summary><p>每组先对每个发行人的债券取中位数，再与其他发行人的中位数比较。至少有 4 个其他发行人，且必须严格高于至少 75% 的对照发行人；利差水平额外要求高至少 25 bp，走阔变化要求自身为正且比同组多至少 10 bp。发行人只展示差距最大的一组。</p><p>这些阈值是筛查用的，不是统计显著性或违约判断。只有 1 只债的信号仅代表该券。评级大类含 +/− 档，期限也不是完全相同。无足够同组对照的发行人不参加自动榜。</p></details>
+</section>
+<div class="cards" id="cards"></div>
+<section id="bond-details"><h2>同评级、同期限，谁的利差更宽？</h2>
+<div class="controls">
+<label>搜发行人、债名或 CUSIP<input type="search" id="search" placeholder="例如 Oracle"></label>
+<label>S&P 评级大类<select id="grade" aria-label="S&P 评级大类"></select></label>
+<label>剩余期限<select id="tenor"><option>20–30 年</option><option>5–10 年</option></select></label>
+<label>图表指标<select id="metric"><option value="spread">最新成交利差</option><option value="change">对上次快照的变化</option></select></label>
+<label>个券表<select id="status"><option value="ranked">仅本组可比债券</option><option value="all">所有来源候选</option><option value="excluded">仅未纳入候选</option><option value="new">上次未见、本次出现</option></select></label>
+</div>
+<p class="muted" id="chartnote"></p><div id="chart" class="chart"></div>
+</section>
+<section><h2>个券与纳入状态</h2><p id="total"></p><div class="scroll"><table><thead><tr><th>债券 / CUSIP</th><th>评级</th><th>剩余年</th><th>最新成交日</th><th>利差（bp）</th><th>变化（bp）</th><th>状态</th></tr></thead><tbody id="rows"></tbody></table></div></section>
+<section><details><summary>筛选规则、时间和限制</summary>
+<p>候选为来源的「Latest TRACE prints」和「Benchmark TRACE prints」表按 CUSIP 去重。不把网站注册库总数或只见基金估值的债算成成交候选。</p>
+<p>入图需有 S&amp;P 评级、来源收益率和利差、相对本批最新成交日不超过 7 个日历日，且剩余期限在 5（含）至 10（不含）年，或 20 至 30 年（含）。最新一笔并不代表有足够成交量，也不是可执行报价。发行实体按名称归并及在映射文件中校正，不等于已全面校验的母公司数。</p>
+<p>沿用来源的成交利差口径：有赎回安排时用最差收益率，否则用到期收益率，减相近剩余期限的美国国债利率。不是 OAS 或违约概率。新图的最新一笔和旧研究图板的双窗口日中位数不同，不直接拼接。</p>
+<p>快照变化只计算两次均符合规则、评级大类和期限组不变、且成交日期推进的同一只债。仅在有第二个不同日期的快照后生效；「本次出现」不等于新发债。涨跌是利差变动，不等于债价涨跌。</p>
+<p class="muted" id="reasons"></p></details></section>
+<footer>真实来源数据仅供私人研究。未推送 GitHub，未发布 Cloudflare Pages。</footer>
+<script type="application/json" id="data">@@DATA@@</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), d=JSON.parse($('data').textContent);
+const fmt=n=>n===null||n===undefined?'—':n.toLocaleString('zh-CN',{maximumFractionDigits:2});
+const signed=n=>n===null?'—':(n>0?'+':'')+fmt(n);
+const node=(tag,txt,cls)=>{const e=document.createElement(tag); if(txt!==undefined) e.textContent=txt;if(cls)e.className=cls;return e};
+$('stamp').textContent='样本最新成交日 '+d.asof+' · 拉取时间 '+d.fetched.replace('T',' ').replace('+00:00',' UTC')+(d.previous?' · 对比快照 '+d.previous:' · 首次快照');
+for(const [val,label] of [[d.counts.source,'只来源候选'],[d.counts.issuers,'个发行实体（候选）'],[d.counts.ranked,'只纳入分组'],[d.counts.ranked_issuers,'个发行实体（纳入）'],[d.counts.not_ranked,'只未纳入']]){
+ const e=node('div',undefined,'card');e.append(node('strong',fmt(val)),node('span',label));$('cards').append(e)
+}
+$('reasons').textContent='本批未纳入：'+Object.entries(d.counts.reasons).map(([k,v])=>k+' '+fmt(v)+' 只').join('、');
+const grades=[...new Set(d.rows.filter(r=>!r.reason).map(r=>r.grade))];
+for(const g of ['AAA','AA','A','BBB','BB','B','CCC','CC','C','SD','D'].filter(x=>grades.includes(x)))$('grade').append(new Option(g,g));
+if(grades.includes('BBB'))$('grade').value='BBB';
+function draw(){
+ const term=$('search').value.trim().toUpperCase(), m=$('metric').value, st=$('status').value;
+ const drows=d.rows.filter(r=>[r.issuer,r.name,r.source_name,r.cusip].some(v=>v.toUpperCase().includes(term)));
+ const grp=drows.filter(r=>!r.reason&&r.grade===$('grade').value&&r.tenor===$('tenor').value);
+ const top=grp.filter(r=>r[m]!==null).sort((a,b)=>m==='change'?Math.abs(b[m])-Math.abs(a[m]):b[m]-a[m]).slice(0,12);
+ $('chartnote').textContent=(m==='change'?(d.previous?'显示绝对变化最大的最多 12 只；缩窄向左，走阔向右。':'这是首次快照；第二个不同成交日的快照生成后才能比较。'):'最新成交利差，最多 12 只；柱越长表示利差水平越高。不是违约风险排名。')+' 本组 '+grp.length+' 只。';
+ $('chart').replaceChildren();
+ if(!top.length)$('chart').append(node('p','当前筛选下没有可绘制数据。','muted'));
+ const measure=Math.max(1,...top.map(r=>Math.abs(r[m]))), split=m==='change'||top.some(r=>r[m]<0);
+ for(const r of top){
+  const outer=node('div'), label=node('div',undefined,'barlabel'), track=node('div',undefined,'track'), bar=node('div',undefined,'bar'+(r[m]<0?' neg':''));
+  label.append(node('span',r.issuer+' · '+r.maturity+' · '+r.cusip,'small'),node('strong',signed(r[m])+' bp'));
+  const width=Math.abs(r[m])/measure*(split?50:100); bar.style.width=width+'%';bar.style.left=(r[m]<0?50-width:split?50:0)+'%';
+  if(split){const z=node('div',undefined,'zero');z.style.left='50%';track.append(z)}
+  track.append(bar);outer.append(label,track);$('chart').append(outer);
+ }
+ const values=(st==='ranked'?grp:st==='excluded'?drows.filter(r=>r.reason):st==='new'?drows.filter(r=>r.new):drows).slice().sort((a,b)=>(b[m]??-Infinity)-(a[m]??-Infinity)||a.cusip.localeCompare(b.cusip));
+ $('total').textContent='显示 '+values.length+' 只、'+new Set(values.map(r=>r.issuer)).size+' 个发行实体。';
+ $('rows').replaceChildren();
+ const fragment=document.createDocumentFragment();
+ for(const r of values){
+   const tr=node('tr'), first=node('td'), a=node('a',r.issuer);a.href='https://news.kilambi.com/leverage/bond/'+r.cusip.toLowerCase()+'/';
+   first.append(a,node('div',r.name+' · '+r.cusip,'small muted'));tr.append(first);
+   for(const t of [r.rating||'—',fmt(r.years),r.trade||'—',signed(r.spread),signed(r.change),r.reason||'纳入 '+r.grade+' / '+r.tenor])tr.append(node('td',t));
+   fragment.append(tr);
+ }
+ $('rows').append(fragment);
+}
+for(const id of ['search','grade','tenor','metric','status'])$(id).addEventListener('input',draw);
+draw();
+function showSignals(id, set){
+ const el=$(id);
+ if(!set||!set.entries.length){
+   el.append(node('p',set&&set.comparable?'本期没有达到阈值的发行人。':'目前没有足够的同组可比数据。','muted'));
+   return;
+ }
+ const maximum=Math.max(...set.entries.map(x=>x.gap));
+ set.entries.forEach((x,i)=>{
+  const div=node('div',undefined,'signal-row'),button=node('button',(i+1)+'. '+x.issuer,'signal-title');
+  button.type='button';button.title='查看当前同组个券';button.addEventListener('click',()=>{
+   $('search').value=x.issuer;$('grade').value=x.grade;$('tenor').value=x.tenor;
+   $('metric').value=id==='change'&&d.previous?'change':'spread';$('status').value='ranked';
+   draw();$('bond-details').scrollIntoView({block:'start'});
+  });
+  div.append(button,node('div',x.grade+' / '+x.tenor+' · '+x.bonds+' 只债 · 高于 '+x.ahead+'/'+x.peers+' 个对照发行人','small muted'),
+    node('div',fmt(x.median)+' vs '+fmt(x.peer_median)+' bp · 高 '+fmt(x.gap)+' bp'));
+  const track=node('div',undefined,'track'),bar=node('div',undefined,'bar'); bar.style.width=(x.gap/maximum*100)+'%';track.append(bar);div.append(track);el.append(div);
+ });
+}
+$('levelnote').textContent='截至 '+d.asof+'；'+d.watch.level.comparable+' 个发行实体有足够对照。';
+showSignals('level',d.watch.level);
+if(d.previous){
+ $('changenote').textContent=d.previous+' → '+d.asof+'，用两次快照都合格且有更新成交的同一只债。';
+ showSignals('change',d.watch.change);
+}else if(d.watch.historical){
+ const h=d.watch.historical;
+ $('changenote').textContent='自动快照还没有第二期。下方为独立的旧研究：'+h.earlier+' 对比 '+h.later+'，仅 '+h.sample+' 只可比券；不与左图混算。';
+ showSignals('change',h);
+}else{
+ $('changenote').textContent='这是第一次自动快照；等有第二个成交日的快照才开始比较。';
+ showSignals('change',null);
+}
+</script>
+</html>

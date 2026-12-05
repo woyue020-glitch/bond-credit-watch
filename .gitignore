@@ -1,0 +1,10 @@
+/private/
+/snapshots/
+/data/
+/dist/
+.env
+.env.*
+*.pem
+*.key
+*.csv
+__pycache__/

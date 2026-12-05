@@ -1,0 +1,47 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>美元公司债｜信用利差试验榜</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f1f4f3;color:#122622;font:15px/1.5 system-ui,"Microsoft YaHei",sans-serif}main{max-width:1220px;margin:auto;padding:24px 16px 45px}header{background:#12372f;color:#fff;padding:26px;border-radius:14px}h1{margin:4px 0;font-size:clamp(26px,5vw,44px);line-height:1.15}header p{margin:8px 0 0;color:#def2e9}.eyebrow{font-size:12px;letter-spacing:.12em;color:#b8e8d5;font-weight:700}.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:13px 0}.card,section{background:#fff;border:1px solid #d2e2db;border-radius:12px;padding:13px 16px}.card strong{display:block;font-size:26px;font-variant-numeric:tabular-nums}.card small{color:#45645c}.badge{color:#9e332e;font-weight:750}.filters{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}.field{display:grid;gap:4px;font-weight:650}select,input,button{font:inherit;color:inherit}select,input{background:white;border:1px solid #97b6aa;border-radius:6px;padding:7px;min-height:38px}input[type=search]{max-width:240px}input[type=checkbox]{min-height:0}#scope{margin:10px 0;min-height:1.5em}.scroll{overflow:auto;max-height:62vh;border:1px solid #d2e2db;border-radius:8px}table{width:100%;border-collapse:separate;border-spacing:0;font-variant-numeric:tabular-nums;white-space:nowrap}th,td{text-align:left;padding:9px 11px;border-bottom:1px solid #e4ece8}th{position:sticky;top:0;background:#e4f0ea;z-index:1}th button{background:none;border:0;font-weight:750;padding:0;cursor:pointer;text-align:left}th button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid #007a59;outline-offset:2px}th[aria-sort=ascending] button::after{content:' ↑'}th[aria-sort=descending] button::after{content:' ↓'}tbody tr:nth-child(2n){background:#f6f9f7}.pos{color:#9f2f24;font-weight:750}.neg{color:#0c654a;font-weight:750}.sub{font-size:12px;color:#44665a}.mono{font-variant-numeric:tabular-nums}h2{font-size:19px;margin:0 0 8px}details{margin-top:12px}details p{margin:8px 0}a{color:#08654d;text-underline-offset:.15em}.scrollnote{display:none;font-size:12px;color:#476356;margin:6px 0}@media(max-width:700px){.scrollnote{display:block}.scroll{max-height:68vh}section,header{padding:12px}.stats{grid-template-columns:1fr 1fr}header p{font-size:13px}}
+</style><main><header><div class="eyebrow">独立项目 · 公开预览草案 · 全部为模拟数据</div><h1>美元公司债利差榜｜模拟演示</h1><p>这个页面只演示筛选和排序。发行人、数值及日期均为示例，不代表真实市场，也不是投资建议。</p></header>
+<div class="stats"><div class="card"><small>纳入试验</small><strong id="total"></strong><small id="samples"></small></div><div class="card"><small>通过成交门槛</small><strong id="valid"></strong><small id="names"></small></div><div class="card"><small>市场参考</small><strong>官方入口</strong><small><a href="https://fred.stlouisfed.org/series/BAMLC0A4CBBB">BBB 指数</a> · <a href="https://fred.stlouisfed.org/series/BAMLH0A0HYM2">高收益债指数</a></small></div></div>
+<section><h2>个券样本</h2><div class="filters"><label class="field">S&amp;P 评级档<select id="rating"><option value="">全部评级</option></select></label><label class="field">剩余期限<select id="term"><option value="">全部期限</option><option>5–10 年</option><option>20–30 年</option></select></label><label class="field">公司 / CUSIP<input id="query" type="search" placeholder="例：示例发行人 A 或 DEMO00001"></label><label><input id="gaps" type="checkbox"> 显示未排名券</label></div>
+<p id="scope" aria-live="polite"></p><p class="scrollnote">横向滑动查看成交与状态。点列名切换排序。</p>
+<div class="scroll" tabindex="0" aria-label="债券排名表，可横向滚动"><table><thead><tr id="heading"></tr></thead><tbody id="rows"></tbody></table></div>
+<details><summary>怎么算？为什么不是全市场榜？</summary>
+<p>内部试算曾使用 <a href="https://news.kilambi.com/leverage/bond-watch/">Kilambi 公开页面</a>转载的 FINRA TRACE。筛选近期有成交、评级可分组、剩余 5–10 年或 20–30 年的候选，再在各组按发行人轮选，优先接近组中间期限；保留上轮对照券。集中在科技、AI 与基础设施相关发行人，不代表全市场。评级为该快照 S&amp;P 评级，BBB−/BBB/BBB+ 合在同一档。评级不同和债券条款不同仍会影响比较。</p>
+<p>对每个窗口，先算每日成交收益率中位数，扣除当日同剩余期限的美元国债收益率（使用 <a href="https://fred.stlouisfed.org/graph/?id=DGS5,DGS7,DGS10,DGS20,DGS30">5/7/10/20/30 年 FRED 国债数据</a>线性插值），然后取这些日利差的中位数。右减左即变化。两期各至少 5 笔、2 个成交日才排名。不用单笔尾盘成交，不拿缺失当零。1 bp = 0.01 个百分点。这里是粗利差，不是 OAS。</p>
+<p>数据源公开页面不是完整交易流。最后成交日是本次快照能核验的最近一笔，可能晚于计算窗口，未用于计算。指数分位以各 786 个有效日值中小于或等于当日值的比例计算；指数是经期权调整利差，只看大盘背景，不与个券粗利差直接比较。</p></details></section></main>
+<script type="application/json" id="payload">{"eligible": 6, "rows": [{"id": "DEMO00001", "link": "", "issuer": "示例发行人 A", "rating": "BBB-", "grp": "BBB", "mat": "2050-12-04", "years": 24, "bucket": "20–30 年", "state": "可排名", "chg": 24, "s0": 150, "s1": 174, "n0": 6, "n1": 7, "days0": 4, "days1": 4, "last": "2026-12-03"}, {"id": "DEMO00002", "link": "", "issuer": "示例发行人 B", "rating": "BBB", "grp": "BBB", "mat": "2052-12-04", "years": 26, "bucket": "20–30 年", "state": "可排名", "chg": 9, "s0": 160, "s1": 169, "n0": 7, "n1": 8, "days0": 4, "days1": 4, "last": "2026-12-03"}, {"id": "DEMO00003", "link": "", "issuer": "示例发行人 C", "rating": "BBB+", "grp": "BBB", "mat": "2047-12-04", "years": 21, "bucket": "20–30 年", "state": "可排名", "chg": -4, "s0": 170, "s1": 166, "n0": 8, "n1": 9, "days0": 4, "days1": 4, "last": "2026-12-03"}, {"id": "DEMO00004", "link": "", "issuer": "示例发行人 D", "rating": "BBB", "grp": "BBB", "mat": "2033-12-04", "years": 7, "bucket": "5–10 年", "state": "可排名", "chg": 11, "s0": 180, "s1": 191, "n0": 9, "n1": 10, "days0": 4, "days1": 4, "last": "2026-12-03"}, {"id": "DEMO00005", "link": "", "issuer": "示例发行人 E", "rating": "A", "grp": "A", "mat": "2049-12-04", "years": 23, "bucket": "20–30 年", "state": "可排名", "chg": 5, "s0": 190, "s1": 195, "n0": 10, "n1": 11, "days0": 4, "days1": 4, "last": "2026-12-03"}, {"id": "DEMO00006", "link": "", "issuer": "示例发行人 F", "rating": "BBB-", "grp": "BBB", "mat": "2054-12-04", "years": 28, "bucket": "20–30 年", "state": "成交不足", "chg": null, "s0": null, "s1": null, "n0": 11, "n1": 1, "days0": 4, "days1": 1, "last": "2026-12-03"}]}</script>
+<script>
+const D=JSON.parse(document.getElementById('payload').textContent), A=D.rows;
+const $=x=>document.getElementById(x);
+const cols=[['rank','组内名次'],['issuer','发行人 / CUSIP'],['rating','评级'],['years','剩余年限'],['s0','前期利差'],['s1','近期利差'],['chg','利差变化'],['n1','前期 / 近期笔数'],['last','最后成交'],['state','状态']];
+let key='chg', desc=true;
+function elt(tag,txt='',cls=''){const e=document.createElement(tag);e.textContent=txt;if(cls)e.className=cls;return e;}
+function fmt(x, signed=false){return x==null?'—':(signed&&x>0?'+':'')+x.toFixed(1)+' bp'}
+const ranks=new Map(), groups=new Map();
+for(const r of A.filter(r=>r.state==='可排名').sort((a,b)=>b.chg-a.chg)){const g=r.grp+'|'+r.bucket;if(!groups.has(g))groups.set(g,[]);const list=groups.get(g);const ctr=(list.length&&list.at(-1).chg===r.chg)?ranks.get(list.at(-1).id):list.length+1;ranks.set(r.id,ctr);list.push(r)}
+function value(r,k){return k==='rank'?ranks.get(r.id)??null:r[k]}
+function compare(a,b){const x=value(a,key),y=value(b,key);if(x==null&&y!=null)return 1;if(y==null&&x!=null)return -1;if(x==null)return a.id.localeCompare(b.id);return (desc?-1:1)*(typeof x==='number'?x-y:String(x).localeCompare(y))||a.id.localeCompare(b.id)}
+function render(){
+ const term=$('term').value, rating=$('rating').value, q=$('query').value.toUpperCase().trim(), gaps=$('gaps').checked;
+ const rows=A.filter(r=>(!term||r.bucket===term)&&(!rating||r.grp===rating)&&(!q||(r.issuer+' '+r.id).includes(q))&&(gaps||r.state==='可排名')).sort(compare);
+ $('scope').textContent=rows.length+' 只显示 · '+rows.filter(r=>r.state==='可排名').length+' 只可排名'+(term&&rating?' · '+rating+' / '+term:' · 名次仅在各自评级档及期限内有效');
+ $('rows').replaceChildren();
+ for(const r of rows){
+  const tr=elt('tr');const td=(txt,cls)=>{const cell=elt('td',txt,cls);tr.append(cell);return cell;};
+  const g=r.grp+'|'+r.bucket;td(ranks.has(r.id)?ranks.get(r.id)+' / '+groups.get(g).length:'—');
+  const title=td('');const a=elt(r.link?'a':'strong',r.issuer);if(r.link){a.href=r.link;a.target='_blank';a.rel='noopener noreferrer'}title.append(a,elt('div',r.id+' · 到期 '+r.mat,'sub'));
+  td(r.rating);td(r.years.toFixed(1)+' 年');td(fmt(r.s0));td(fmt(r.s1));td(fmt(r.chg,true),r.chg>0?'pos':r.chg<0?'neg':'');const n=td(r.n0+' / '+r.n1);n.append(elt('div',r.days0+' / '+r.days1+' 天','sub'));td(r.last??'—');td(r.state);
+  $('rows').append(tr);
+ }
+ if(!rows.length){const tr=elt('tr');const td=elt('td','无符合条件的样本。可清除筛选或勾选「显示未排名券」。');td.colSpan=cols.length;tr.append(td);$('rows').append(tr)}
+ for(const th of $('heading').children)th.setAttribute('aria-sort',th.dataset.key===key?(desc?'descending':'ascending'):'none');
+}
+for(const [k,name] of cols){const th=elt('th');th.scope='col';th.dataset.key=k;const b=elt('button',name);b.type='button';b.onclick=()=>{if(k===key)desc=!desc;else{key=k;desc=['chg','s0','s1','n1','last'].includes(k)}render()};th.append(b);$('heading').append(th)}
+for(const r of ['AAA','AA','A','BBB','BB','B','CCC'])if(A.some(a=>a.grp===r))$('rating').append(elt('option',r));
+$('total').textContent=A.length+' 只';$('samples').textContent='候选 '+D.eligible+' 只；用于演示筛选和排名';
+$('valid').textContent=ranks.size+' 只';$('names').textContent='来自 '+new Set(A.filter(a=>a.state==='可排名').map(a=>a.issuer)).size+' 个发行人名称';
+$('rating').value='BBB';$('term').value='20–30 年';
+for(const id of ['rating','term','gaps'])$(id).addEventListener('change',render);$('query').addEventListener('input',render);
+render();
+</script>
