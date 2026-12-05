@@ -24,7 +24,7 @@
 <p>数据源公开页面不是完整交易流。最后成交日是本次快照能核验的最近一笔，可能晚于计算窗口，未用于计算。指数分位以各 786 个有效日值中小于或等于当日值的比例计算；指数是经期权调整利差，只看大盘背景，不与个券粗利差直接比较。</p>
 <p>本期为首份快照（2026-12-04），暂无上一期对照，利差变化列显示为 —。待第二份快照入库后，变化列将自动出现。快照对比窗口：前期 2026-11-03 至 11-06，近期 2026-11-30 至 12-03。</p></details></section>
 <section id="chartsec"><h2>利差分布 · 谁比别人夸张？</h2>
-<p class="muted">全快照可排名债券，按利差从高到低排列。线越高表示利差越大；左端高出中位数很多的，就是本期最夸张的发行人。每次打开页面都会拉取最新快照重画，下一期换了发行人当异常值，图会自动跟着变。</p>
+<p class="muted">全快照可排名债券，按利差从高到低排列。线越高表示利差越大；左端高出中位数很多的，就是本期最夸张的发行人。把鼠标移到线上任意位置，会出现十字虚线和提示框，显示那只债的发行人、CUSIP、利差、评级和剩余期限。每次打开页面都会拉取最新快照重画，下一期换了发行人当异常值，图会自动跟着变。</p>
 <div id="chart"></div>
 <p id="chartsummary" aria-live="polite"></p>
 </section>
@@ -118,7 +118,58 @@ function drawChart(){
   }
   const xl=mk('text',{x:ML+pw/2,y:H-4,'text-anchor':'middle','font-size':'11',fill:'#45645c'});
   xl.textContent='按利差从高到低排名（左 = 最高）'; svg.append(xl);
-  box.replaceChildren(svg);
+  // --- hover: crosshair (dashed) + tooltip, inspect ANY point ---
+  // A transparent overlay rect captures mousemove across the whole plot
+  // area, so every bond is hoverable — not just the labelled top 5. The
+  // crosshair snaps to the nearest ranked bond; the tooltip shows that
+  // bond's issuer, CUSIP, spread, rating, maturity and rank.
+  const cross=mk('g',{display:'none'});
+  const vline=mk('line',{stroke:'#12372f','stroke-width':'1','stroke-dasharray':'4 3'});
+  const hline=mk('line',{stroke:'#12372f','stroke-width':'1','stroke-dasharray':'4 3'});
+  const hdot=mk('circle',{r:6,fill:'#fff',stroke:'#9e332e','stroke-width':'2'});
+  cross.append(vline,hline,hdot);
+  svg.append(cross);
+  const over=mk('rect',{x:ML,y:MT,width:pw,height:ph,fill:'transparent','pointer-events':'all'});
+  svg.append(over);
+  box.style.position='relative';
+  const tip=document.createElement('div');
+  tip.style.cssText='position:absolute;display:none;pointer-events:none;background:#fff;border:1px solid #97b6aa;border-radius:8px;padding:8px 10px;font-size:12.5px;line-height:1.55;color:#122622;box-shadow:0 2px 10px rgba(0,0,0,.18);max-width:280px;z-index:10;white-space:normal;';
+  function showTip(ev){
+    const rect=svg.getBoundingClientRect();
+    const cx=(ev.clientX-rect.left)*(W/rect.width);
+    let i=Math.round((cx-ML)/pw*(N-1));
+    i=Math.max(0,Math.min(N-1,i));
+    const r=ranked[i], px=X(i), py=Y(r.spread);
+    vline.setAttribute('x1',px); vline.setAttribute('x2',px);
+    vline.setAttribute('y1',MT); vline.setAttribute('y2',MT+ph);
+    hline.setAttribute('x1',ML); hline.setAttribute('x2',ML+pw);
+    hline.setAttribute('y1',py); hline.setAttribute('y2',py);
+    hdot.setAttribute('cx',px); hdot.setAttribute('cy',py);
+    cross.setAttribute('display','');
+    const yrs=r.years==null?'—':r.years.toFixed(1)+' 年';
+    tip.replaceChildren(
+      elt('strong',r.issuer),
+      elt('div',r.id+' · 第 '+(i+1)+' / '+N+' 只','sub'),
+      elt('div','利差 '+r.spread.toFixed(1)+' bp · 评级 '+r.rating),
+      elt('div','剩余 '+yrs+' · '+(r.bucket||'—')+' · 到期 '+r.mat)
+    );
+    tip.style.display='block';
+    const bw=box.clientWidth, bh=box.clientHeight;
+    const tw=tip.offsetWidth, th=tip.offsetHeight;
+    const sx=px*(rect.width/W), sy=py*(rect.height/H);
+    let left=sx+14, top=sy-th-10;
+    if(left+tw>bw)left=sx-tw-14;
+    if(left<0)left=0;
+    if(top<0)top=sy+14;
+    if(top+th>bh)top=Math.max(0,bh-th);
+    tip.style.left=left+'px'; tip.style.top=top+'px';
+  }
+  function hideTip(){cross.setAttribute('display','none');tip.style.display='none';}
+  over.addEventListener('mousemove',showTip);
+  over.addEventListener('mouseleave',hideTip);
+  svg.addEventListener('mouseleave',hideTip);
+  over.addEventListener('touchstart',e=>{if(e.touches.length){const t=e.touches[0];showTip({clientX:t.clientX,clientY:t.clientY});}},{passive:true});
+  box.replaceChildren(svg,tip);
   const top5=ranked.slice(0,5).map(r=>r.issuer+' '+r.spread.toFixed(1)+' bp（'+r.id+'）').join('、');
   const ratio=med>0?(max/med):null;
   sum.textContent='可排名 '+N+' 只 · 利差中位数 '+med.toFixed(1)+' bp · 最高 '+max.toFixed(1)+' bp（'+ranked[0].issuer+'，'+ranked[0].id+'）'+(ratio?' · 最高是中位数的 '+ratio.toFixed(1)+' 倍':'')+'。最高的前 5 只：'+top5+'。';
