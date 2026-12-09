@@ -15,16 +15,16 @@
 <div id="app">
 <header><div class="eyebrow">真实数据 · 私人研究 · 非全市场</div><h1>美元公司债利差榜</h1><p id="subtitle">快照日期加载中……</p></header>
 <div class="stats"><div class="card"><small>纳入候选</small><strong id="total"></strong><small id="samples"></small></div><div class="card"><small>通过筛选（可排名）</small><strong id="valid"></strong><small id="names"></small></div><div class="card"><small>市场参考</small><strong>官方入口</strong><small><a href="https://fred.stlouisfed.org/series/BAMLC0A4CBBB">BBB 指数</a> · <a href="https://fred.stlouisfed.org/series/BAMLH0A0HYM2">高收益债指数</a></small></div><div class="card"><small>模拟演示</small><strong><a href="/demo.html">查看演示版</a></strong><small>6 条模拟记录，仅演示筛选和排序</small></div></div>
-<section><h2>个券样本</h2><div class="filters"><label class="field">S&amp;P 评级档<select id="rating"><option value="">全部评级</option></select></label><label class="field">剩余期限<select id="term"><option value="">全部期限</option><option>5–10 年</option><option>20–30 年</option></select></label><label class="field">公司 / CUSIP<input id="query" type="search" placeholder="例：发行人名称或 CUSIP"></label><label><input id="gaps" type="checkbox"> 显示未排名券</label></div>
+<section><h2>个券样本</h2><div class="filters"><label class="field">快照日期<select id="date"></select></label><label class="field">S&amp;P 评级档<select id="rating"><option value="">全部评级</option></select></label><label class="field">剩余期限<select id="term"><option value="">全部期限</option><option>5–10 年</option><option>20–30 年</option></select></label><label class="field">公司 / CUSIP<input id="query" type="search" placeholder="例：发行人名称或 CUSIP"></label><label><input id="gaps" type="checkbox"> 显示未排名券</label></div>
 <p id="scope" aria-live="polite"></p><p class="scrollnote">横向滑动查看成交与状态。点列名切换排序。</p>
 <div class="scroll" tabindex="0" aria-label="债券排名表，可横向滚动"><table><thead><tr id="heading"></tr></thead><tbody id="rows"></tbody></table></div>
 <details><summary>怎么算？为什么不是全市场榜？</summary>
 <p>数据来自 <a href="https://news.kilambi.com/leverage/bond-watch/">Kilambi 公开页面</a>转载的 FINRA TRACE。筛选近期有成交、评级可分组、剩余 5–10 年或 20–30 年的候选，再在各组按发行人轮选，优先接近组中间期限；保留上轮对照券。集中在科技、AI 与基础设施相关发行人，不代表全市场。评级为该快照 S&amp;P 评级，BBB−/BBB/BBB+ 合在同一档。评级不同和债券条款不同仍会影响比较。</p>
 <p>对每个窗口，先算每日成交收益率中位数，扣除当日同剩余期限的美元国债收益率（使用 <a href="https://fred.stlouisfed.org/graph/?id=DGS5,DGS7,DGS10,DGS20,DGS30">5/7/10/20/30 年 FRED 国债数据</a>线性插值），然后取这些日利差的中位数。两期各至少 5 笔、2 个成交日才排名。不用单笔尾盘成交，不拿缺失当零。1 bp = 0.01 个百分点。这里是粗利差，不是 OAS。</p>
 <p>数据源公开页面不是完整交易流。最后成交日是本次快照能核验的最近一笔，可能晚于计算窗口，未用于计算。指数分位以各 786 个有效日值中小于或等于当日值的比例计算；指数是经期权调整利差，只看大盘背景，不与个券粗利差直接比较。</p>
-<p>本期为首份快照（2026-12-04），暂无上一期对照，利差变化列显示为 —。待第二份快照入库后，变化列将自动出现。快照对比窗口：前期 2026-11-03 至 11-06，近期 2026-11-30 至 12-03。</p></details></section>
+<p id="snapnote"></p></details></section>
 <section id="chartsec"><h2>利差分布 · 谁比别人夸张？</h2>
-<p class="muted">全快照可排名债券，按利差从高到低排列。线越高表示利差越大；左端高出中位数很多的，就是本期最夸张的发行人。把鼠标移到线上任意位置，会出现十字虚线和提示框，显示那只债的发行人、CUSIP、利差、评级和剩余期限。每次打开页面都会拉取最新快照重画，下一期换了发行人当异常值，图会自动跟着变。</p>
+<p class="muted">全快照可排名债券，按利差从高到低排列。线越高表示利差越大；左端高出中位数很多的，就是本期最夸张的发行人。把鼠标移到线上任意位置，会出现十字虚线和提示框，显示那只债的发行人、CUSIP、利差、评级和剩余期限。切换上方快照日期，表格和图会一起换到那一期；新一期快照入库后，日期列表会自动多出一项。</p>
 <div id="chart"></div>
 <p id="chartsummary" aria-live="polite"></p>
 </section>
@@ -33,7 +33,7 @@
 <script>
 const $=x=>document.getElementById(x);
 let A=[], D=null;
-const cols=[['rank','组内名次'],['issuer','发行人 / CUSIP'],['rating','评级'],['years','剩余年限'],['spread','利差'],['yield','收益率'],['trade','最后成交'],['state','状态']];
+const cols=[['rank','组内名次'],['issuer','发行人 / CUSIP'],['rating','评级'],['years','剩余年限'],['spread','利差'],['change','利差变化'],['yield','收益率'],['trade','最后成交'],['state','状态']];
 let key='spread', desc=true;
 function elt(tag,txt='',cls=''){const e=document.createElement(tag);e.textContent=txt;if(cls)e.className=cls;return e;}
 function fmt(x, signed=false){return x==null?'—':(signed&&x>0?'+':'')+x.toFixed(1)+' bp'}
@@ -60,7 +60,7 @@ function render(){
   const tr=elt('tr');const td=(txt,cls)=>{const cell=elt('td',txt,cls);tr.append(cell);return cell;};
   const g=r.grp+'|'+r.bucket;td(ranks.has(r.id)?ranks.get(r.id)+' / '+groups.get(g).length:'—');
   const title=td('');title.append(elt('strong',r.issuer),elt('div',r.id+' · 到期 '+r.mat,'sub'));
-  td(r.rating);td(r.years==null?'—':r.years.toFixed(1)+' 年');td(fmt(r.spread),r.spread!=null?'pos':'');td(fmtY(r.yield));td(r.trade??'—');td(r.state);
+  td(r.rating);td(r.years==null?'—':r.years.toFixed(1)+' 年');td(fmt(r.spread),r.spread!=null?'pos':'');td(fmt(r.change,true),r.change>0?'pos':r.change<0?'neg':'');td(fmtY(r.yield));td(r.trade??'—');td(r.state);
   $('rows').append(tr);
  }
  if(!rows.length){const tr=elt('tr');const td=elt('td','无符合条件的样本。可清除筛选或勾选「显示未排名券」。');td.colSpan=cols.length;tr.append(td);$('rows').append(tr)}
@@ -174,34 +174,58 @@ function drawChart(){
   const ratio=med>0?(max/med):null;
   sum.textContent='可排名 '+N+' 只 · 利差中位数 '+med.toFixed(1)+' bp · 最高 '+max.toFixed(1)+' bp（'+ranked[0].issuer+'，'+ranked[0].id+'）'+(ratio?' · 最高是中位数的 '+ratio.toFixed(1)+' 倍':'')+'。最高的前 5 只：'+top5+'。';
 }
-function initTable(){
-  for(const [k,name] of cols){const th=elt('th');th.scope='col';th.dataset.key=k;const b=elt('button',name);b.type='button';b.onclick=()=>{if(k===key)desc=!desc;else{key=k;desc=['spread','yield','trade'].includes(k)}render()};th.append(b);$('heading').append(th)}
-  for(const r of ['AAA','AA','A','BBB','BB','B','CCC'])if(A.some(a=>a.grp===r))$('rating').append(elt('option',r));
+let PW='';
+function applyData(first){
+  A=D.rows.map(r=>({
+    id:r.cusip, issuer:r.issuer, rating:r.rating||'—', grp:r.grade||'',
+    mat:r.maturity||'—', years:r.years, bucket:r.tenor||'',
+    spread:r.spread, change:r.change??null, yield:r.yield, trade:r.trade||null,
+    state:r.reason?r.reason:'可排名'
+  }));
+  const dateSel=$('date');
+  dateSel.replaceChildren(...D.dates.slice().reverse().map(d=>{const o=elt('option',d);o.value=d;return o;}));
+  dateSel.value=D.asof;
+  const ratingSel=$('rating'), keep=ratingSel.value;
+  const allOpt=elt('option','全部评级'); allOpt.value='';
+  ratingSel.replaceChildren(allOpt);
+  for(const r of ['AAA','AA','A','BBB','BB','B','CCC'])if(A.some(a=>a.grp===r)){const o=elt('option',r);o.value=r;ratingSel.append(o);}
+  ratingSel.value=[...ratingSel.options].some(o=>o.value===keep)?keep:'';
+  if(first){
+    if([...ratingSel.options].some(o=>o.value==='BBB'))ratingSel.value='BBB';
+    $('term').value='20–30 年';
+  }
   $('total').textContent=D.source_count+' 只';
   $('samples').textContent='候选 '+D.source_count+' 只；快照 '+D.asof;
   $('valid').textContent=D.ranked_count+' 只';
   $('names').textContent='来自 '+new Set(A.filter(a=>a.state==='可排名').map(a=>a.issuer)).size+' 个发行人名称';
-  $('subtitle').textContent='快照日期 '+D.asof+' · 对比窗口：前期 2026-11-03 至 11-06，近期 2026-11-30 至 12-03 · 首份快照，暂无利差变化对照';
-  $('rating').value='BBB';$('term').value='20–30 年';
-  for(const id of ['rating','term','gaps'])$(id).addEventListener('change',render);
-  $('query').addEventListener('input',render);
+  $('subtitle').textContent='快照日期 '+D.asof+(D.prev_asof?' · 利差变化与上一期（'+D.prev_asof+'）对比':' · 首份快照，暂无上一期对照');
+  $('snapnote').textContent=D.prev_asof
+    ? '本期快照 '+D.asof+'，利差变化列与上一期（'+D.prev_asof+'）对比；同一只券两期都有利差才显示变化。用上方「快照日期」可查看往期快照。'
+    : '本期为首份快照（'+D.asof+'），暂无上一期对照，利差变化列显示为 —。用上方「快照日期」可查看往期快照。';
   buildRanks(); render(); drawChart();
 }
-async function loadData(pw){
-  const resp=await fetch('/api/data',{headers:{'X-Bond-Password':pw}});
+function initTable(){
+  for(const [k,name] of cols){const th=elt('th');th.scope='col';th.dataset.key=k;const b=elt('button',name);b.type='button';b.onclick=()=>{if(k===key)desc=!desc;else{key=k;desc=['spread','change','yield','trade'].includes(k)}render()};th.append(b);$('heading').append(th)}
+  for(const id of ['rating','term','gaps'])$(id).addEventListener('change',render);
+  $('query').addEventListener('input',render);
+  $('date').addEventListener('change',async()=>{
+    const want=$('date').value;
+    $('scope').textContent='加载 '+want+' 快照中……';
+    try{await loadData(PW,want);}
+    catch(e){$('scope').textContent='加载失败：'+e.message;$('date').value=D.asof;}
+  });
+}
+async function loadData(pw,date){
+  const resp=await fetch('/api/data'+(date?'?date='+encodeURIComponent(date):''),{headers:{'X-Bond-Password':pw}});
   if(resp.status===401){throw new Error('密码不对，请重试。')}
   if(!resp.ok){throw new Error('加载失败（HTTP '+resp.status+'），请稍后重试。')}
   D=await resp.json();
-  // Normalize snapshot rows into table rows.
-  A=D.rows.map(r=>({
-    id:r.cusip, issuer:r.issuer, rating:r.rating||'—', grp:r.grade||'',
-    mat:r.maturity||'—', years:r.years, bucket:r.tenor||'',
-    spread:r.spread, yield:r.yield, trade:r.trade||null,
-    state:r.reason?r.reason:'可排名'
-  }));
+  PW=pw;
+  const first=$('app').style.display!=='block';
   $('login').style.display='none';
   $('app').style.display='block';
-  initTable();
+  if(first)initTable();
+  applyData(first);
 }
 $('loginBtn').addEventListener('click',async()=>{
   const pw=$('pw').value;
