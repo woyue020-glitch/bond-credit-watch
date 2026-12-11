@@ -2,6 +2,7 @@
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f1f4f3;color:#122622;font:15px/1.5 system-ui,"Microsoft YaHei",sans-serif}main{max-width:1220px;margin:auto;padding:24px 16px 45px}header{background:#12372f;color:#fff;padding:26px;border-radius:14px}h1{margin:4px 0;font-size:clamp(26px,5vw,44px);line-height:1.15}header p{margin:8px 0 0;color:#def2e9}.eyebrow{font-size:12px;letter-spacing:.12em;color:#b8e8d5;font-weight:700}.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:13px 0}.card,section{background:#fff;border:1px solid #d2e2db;border-radius:12px;padding:13px 16px}.card strong{display:block;font-size:26px;font-variant-numeric:tabular-nums}.card small{color:#45645c}.badge{color:#9e332e;font-weight:750}.filters{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}.field{display:grid;gap:4px;font-weight:650}select,input,button{font:inherit;color:inherit}select,input{background:white;border:1px solid #97b6aa;border-radius:6px;padding:7px;min-height:38px}input[type=search]{max-width:240px}input[type=checkbox]{min-height:0}#scope{margin:10px 0;min-height:1.5em}.scroll{overflow:auto;max-height:62vh;border:1px solid #d2e2db;border-radius:8px}table{width:100%;border-collapse:separate;border-spacing:0;font-variant-numeric:tabular-nums;white-space:nowrap}th,td{text-align:left;padding:9px 11px;border-bottom:1px solid #e4ece8}th{position:sticky;top:0;background:#e4f0ea;z-index:1}th button{background:none;border:0;font-weight:750;padding:0;cursor:pointer;text-align:left}th button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid #007a59;outline-offset:2px}th[aria-sort=ascending] button::after{content:' ↑'}th[aria-sort=descending] button::after{content:' ↓'}tbody tr:nth-child(2n){background:#f6f9f7}.pos{color:#9f2f24;font-weight:750}.neg{color:#0c654a;font-weight:750}.sub{font-size:12px;color:#44665a}.mono{font-variant-numeric:tabular-nums}h2{font-size:19px;margin:0 0 8px}details{margin-top:12px}details p{margin:8px 0}a{color:#08654d;text-underline-offset:.15em}.scrollnote{display:none;font-size:12px;color:#476356;margin:6px 0}@media(max-width:700px){.scrollnote{display:block}.scroll{max-height:68vh}section,header{padding:12px}.stats{grid-template-columns:1fr 1fr}header p{font-size:13px}}
 #login{max-width:420px;margin:60px auto;background:#fff;border:1px solid #d2e2db;border-radius:14px;padding:26px}#login h1{font-size:22px;color:#12372f}#login p{color:#45645c}#login input{width:100%;margin:8px 0}#login button{background:#12372f;color:#fff;border:0;border-radius:8px;padding:10px 18px;cursor:pointer;font-weight:700}#login button:hover{background:#1a4a3e}#login .err{color:#9e332e;font-weight:700;min-height:1.4em}#app{display:none}.muted{color:#45645c}
+.issuer-row{padding:9px 0;border-bottom:1px solid #e4ece8}.issuer-head{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline}.issuer-head strong{font-size:15px}.issuer-med{font-weight:750;font-variant-numeric:tabular-nums}.issuer-track{position:relative;height:18px;background:#e9f0ed;border-radius:5px;margin-top:5px}.issuer-bar{position:absolute;left:0;top:3px;height:12px;background:#12372f;border-radius:4px;min-width:2px}.issuer-range{position:absolute;top:8px;height:3px;background:#9e332e;border-radius:2px}.market-mark{position:absolute;top:0;height:18px;border-left:2px dashed #0c654a}.timeline-legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;margin:8px 0}.legend-item{display:inline-flex;align-items:center;gap:6px}.legend-swatch{display:inline-block;width:18px;height:4px;border-radius:2px}h3{font-size:16px;margin:18px 0 6px}
 </style>
 <main>
 <div id="login">
@@ -24,7 +25,14 @@
 <p>数据源公开页面不是完整交易流。最后成交日是本次快照能核验的最近一笔，可能晚于计算窗口，未用于计算。指数分位以各 786 个有效日值中小于或等于当日值的比例计算；指数是经期权调整利差，只看大盘背景，不与个券粗利差直接比较。</p>
 <p id="snapnote"></p></details></section>
 <section id="chartsec"><h2>利差分布 · 谁比别人夸张？</h2>
-<p class="muted">全快照可排名债券，按利差从高到低排列。线越高表示利差越大；左端高出中位数很多的，就是本期最夸张的发行人。把鼠标移到线上任意位置，会出现十字虚线和提示框，显示那只债的发行人、CUSIP、利差、评级和剩余期限。切换上方快照日期，表格和图会一起换到那一期；新一期快照入库后，日期列表会自动多出一项。</p>
+<p class="muted">先看发行人，再看历期变化，最后才是全部个券。只用可排名券；发行人按本期利差中位数从宽到窄排。切换上方快照日期，发行人条和个券分布会换到那一期，时间线保留全部历期并标出所选期。</p>
+<h3>本期最宽的 10 家发行人</h3>
+<div id="issuerchart"></div>
+<h3>历期时间线 · 头部发行人中位数</h3>
+<p class="muted">本期最宽的 5 家，加上市场中位数。纵轴从 0 起，所以远高于其他人的发行人会把下面的线压低；具体数字看图例和上方条形图。</p>
+<div id="timeline"></div>
+<h3>全部可排名个券分布</h3>
+<p class="muted">原来的分布线，缩小放在下面作背景：按利差从高到低排列，鼠标或手指移到线上可看那只债。</p>
 <div id="chart"></div>
 <p id="chartsummary" aria-live="polite"></p>
 </section>
@@ -66,6 +74,145 @@ function render(){
  if(!rows.length){const tr=elt('tr');const td=elt('td','无符合条件的样本。可清除筛选或勾选「显示未排名券」。');td.colSpan=cols.length;tr.append(td);$('rows').append(tr)}
  for(const th of $('heading').children)th.setAttribute('aria-sort',th.dataset.key===key?(desc?'descending':'ascending'):'none');
 }
+function medianOf(vals){
+  if(!vals.length)return null;
+  const s=[...vals].sort((a,b)=>a-b), m=Math.floor(s.length/2);
+  return s.length%2?s[m]:(s[m-1]+s[m])/2;
+}
+function fmtBp(x){return x==null?'—':(Number.isInteger(x)?x.toFixed(0):x.toFixed(1))+' bp';}
+function issuerStats(ranked){
+  const by=new Map();
+  for(const r of ranked){
+    if(!by.has(r.issuer))by.set(r.issuer,[]);
+    by.get(r.issuer).push(r);
+  }
+  return [...by.entries()].map(([issuer,rows])=>{
+    const spreads=rows.map(r=>r.spread);
+    const changes=rows.map(r=>r.change).filter(v=>v!=null);
+    return {issuer,count:rows.length,median:medianOf(spreads),
+      min:Math.min(...spreads),max:Math.max(...spreads),
+      medChange:changes.length?medianOf(changes):null};
+  }).sort((a,b)=>b.median-a.median);
+}
+function drawIssuers(){
+  const box=$('issuerchart');
+  const ranked=A.filter(r=>r.state==='可排名'&&r.spread!=null);
+  if(!ranked.length){box.replaceChildren(elt('p','本期没有可排名债券。','muted'));return [];}
+  const market=medianOf(ranked.map(r=>r.spread));
+  const top=issuerStats(ranked).slice(0,10);
+  const scale=Math.max(...top.map(x=>x.max),market,10)*1.03;
+  const frag=document.createDocumentFragment();
+  frag.append(elt('p','竖虚线 = 本期市场中位数 '+fmtBp(market)+'。实条到发行人中位数，细线是该发行人可排名券的利差范围。','muted'));
+  for(const x of top){
+    const row=elt('div','','issuer-row');
+    const head=elt('div','','issuer-head');
+    head.append(elt('strong',x.issuer),elt('span','中位数 '+fmtBp(x.median),'issuer-med'));
+    const chg=elt('span',x.medChange==null?'较上期中位变化 —':
+      '较上期中位变化 '+(x.medChange>0?'+':'')+fmtBp(x.medChange),
+      x.medChange>0?'pos':x.medChange<0?'neg':'muted');
+    head.append(chg);
+    row.append(head);
+    row.append(elt('div','范围 '+fmtBp(x.min)+' – '+fmtBp(x.max)+' · '+x.count+' 只可排名券','sub'));
+    const track=elt('div','','issuer-track');
+    const bar=elt('div','','issuer-bar');
+    bar.style.width=(x.median/scale*100)+'%';
+    const range=elt('div','','issuer-range');
+    range.style.left=(x.min/scale*100)+'%';
+    range.style.width=Math.max(0.6,(x.max-x.min)/scale*100)+'%';
+    const mkt=elt('div','','market-mark');
+    mkt.style.left=(market/scale*100)+'%';
+    track.append(bar,range,mkt);
+    row.append(track);
+    frag.append(row);
+  }
+  box.replaceChildren(frag);
+  return top;
+}
+const snapCache=new Map();
+let timelineToken=0;
+async function drawTimeline(names){
+  const box=$('timeline'), token=++timelineToken, dates=[...(D.dates||[])].sort();
+  snapCache.set(D.asof,D);
+  box.replaceChildren(elt('p','加载历期快照中……','muted'));
+  await Promise.all(dates.filter(d=>!snapCache.has(d)).map(async d=>{
+    try{
+      const resp=await fetch('/api/data?date='+encodeURIComponent(d),{headers:{'X-Bond-Password':PW}});
+      if(resp.ok)snapCache.set(d,await resp.json());
+    }catch(e){/* one missing snapshot should not break the rest */}
+  }));
+  if(token!==timelineToken)return;
+  const have=dates.filter(d=>snapCache.has(d));
+  if(have.length<2){box.replaceChildren(elt('p','历期快照不足 2 期，暂时画不了时间线。','muted'));return;}
+  const perDate=have.map(d=>{
+    const rows=snapCache.get(d).rows.filter(r=>!r.reason&&r.spread!=null);
+    const stats=new Map(issuerStats(rows).map(x=>[x.issuer,x.median]));
+    return {date:d,market:medianOf(rows.map(r=>r.spread)),stats};
+  });
+  const colors=['#9e332e','#b36b00','#175f8a','#6b4a9e','#8a5a12'];
+  const series=names.map((name,i)=>({name,color:colors[i%colors.length],dash:'',
+    vals:perDate.map(p=>p.stats.get(name)??null)}));
+  series.push({name:'市场中位数',color:'#0c654a',dash:'6 4',vals:perDate.map(p=>p.market)});
+  const legend=elt('div','','timeline-legend');
+  for(const s of series){
+    const last=[...s.vals].reverse().find(v=>v!=null);
+    const item=elt('span','','legend-item');
+    const sw=elt('span','','legend-swatch'); sw.style.background=s.color;
+    item.append(sw,document.createTextNode(s.name+' '+fmtBp(last)));
+    legend.append(item);
+  }
+  const W=Math.min(900,Math.max(330,box.clientWidth||640)), H=285;
+  const ML=52,MR=14,MT=16,MB=38,pw=W-ML-MR,ph=H-MT-MB;
+  const all=series.flatMap(s=>s.vals).filter(v=>v!=null);
+  const yMax=Math.max(...all)*1.08, yMin=0;
+  const X=i=>ML+(have.length===1?pw/2:i/(have.length-1)*pw);
+  const Y=v=>MT+ph-((v-yMin)/(yMax-yMin))*ph;
+  const NS='http://www.w3.org/2000/svg';
+  const svg=document.createElementNS(NS,'svg');
+  svg.setAttribute('viewBox','0 0 '+W+' '+H); svg.setAttribute('width','100%');
+  svg.setAttribute('role','img');
+  svg.setAttribute('aria-label','历期快照时间线：本期最宽发行人的利差中位数与市场中位数，'+have[0]+' 至 '+have[have.length-1]);
+  const mk=(t,attrs)=>{const e=document.createElementNS(NS,t);for(const k in attrs)e.setAttribute(k,attrs[k]);return e;};
+  const text=(x,y,str,anchor='middle',fill='#45645c',size='11',weight='')=>{
+    const t=mk('text',{x,y,'text-anchor':anchor,'font-size':size,fill});
+    if(weight)t.setAttribute('font-weight',weight);
+    t.textContent=str; svg.append(t); return t;
+  };
+  for(const v of [0,yMax/2,yMax/1.08]){
+    svg.append(mk('line',{x1:ML,y1:Y(v),x2:ML+pw,y2:Y(v),stroke:'#d2e2db'}));
+    text(ML-6,Y(v)+4,Math.round(v)+'','end');
+  }
+  text(ML-6,MT-4,'bp','end');
+  have.forEach((d,i)=>{
+    if(d===D.asof)svg.append(mk('line',{x1:X(i),y1:MT,x2:X(i),y2:MT+ph,stroke:'#122622','stroke-dasharray':'3 3','stroke-width':'1.2'}));
+    text(X(i),MT+ph+18,d.slice(5),'middle',d===D.asof?'#122622':'#45645c','11',d===D.asof?'700':'');
+  });
+  text(ML+pw/2,H-3,'快照日期（竖虚线 = 当前所选期）');
+  for(const s of series){
+    let pts=[];
+    const flush=()=>{
+      if(pts.length>1){
+        const p=mk('polyline',{points:pts.join(' '),fill:'none',stroke:s.color,'stroke-width':'2.4','stroke-linejoin':'round'});
+        if(s.dash)p.setAttribute('stroke-dasharray',s.dash);
+        svg.append(p);
+      }
+      pts=[];
+    };
+    s.vals.forEach((v,i)=>{
+      if(v==null){flush();return;}
+      pts.push(X(i).toFixed(1)+','+Y(v).toFixed(1));
+    });
+    flush();
+    s.vals.forEach((v,i)=>{
+      if(v!=null)svg.append(mk('circle',{cx:X(i),cy:Y(v),r:3.6,fill:s.color,stroke:'#fff','stroke-width':'1.2'}));
+    });
+  }
+  box.replaceChildren(legend,svg);
+}
+function drawAllCharts(){
+  const top=drawIssuers();
+  drawChart();
+  drawTimeline(top.slice(0,5).map(x=>x.issuer));
+}
 function drawChart(){
   // Cross-sectional outlier view for the CURRENT snapshot only (one snapshot
   // exists so far, so no time series yet). It renders from the same /api/data
@@ -78,7 +225,7 @@ function drawChart(){
   const srt=[...vals].sort((a,b)=>a-b);
   const med=srt.length%2?srt[(srt.length-1)/2]:(srt[srt.length/2-1]+srt[srt.length/2])/2;
   const NS='http://www.w3.org/2000/svg';
-  const W=900,H=320,ML=56,MR=16,MT=22,MB=34, pw=W-ML-MR, ph=H-MT-MB;
+  const W=900,H=210,ML=56,MR=16,MT=22,MB=34, pw=W-ML-MR, ph=H-MT-MB;
   const yMax=Math.max(max*1.08, med*1.2, 10);
   const X=i=>ML+(N===1?pw/2:i/(N-1)*pw);
   const Y=v=>MT+ph-(v/yMax)*ph;
@@ -202,7 +349,7 @@ function applyData(first){
   $('snapnote').textContent=D.prev_asof
     ? '本期快照 '+D.asof+'，利差变化列与上一期（'+D.prev_asof+'）对比；同一只券两期都有利差才显示变化。用上方「快照日期」可查看往期快照。'
     : '本期为首份快照（'+D.asof+'），暂无上一期对照，利差变化列显示为 —。用上方「快照日期」可查看往期快照。';
-  buildRanks(); render(); drawChart();
+  buildRanks(); render(); drawAllCharts();
 }
 function initTable(){
   for(const [k,name] of cols){const th=elt('th');th.scope='col';th.dataset.key=k;const b=elt('button',name);b.type='button';b.onclick=()=>{if(k===key)desc=!desc;else{key=k;desc=['spread','change','yield','trade'].includes(k)}render()};th.append(b);$('heading').append(th)}
