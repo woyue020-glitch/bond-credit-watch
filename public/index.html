@@ -3,6 +3,7 @@
 *{box-sizing:border-box}body{margin:0;background:#f1f4f3;color:#122622;font:15px/1.5 system-ui,"Microsoft YaHei",sans-serif}main{max-width:1220px;margin:auto;padding:24px 16px 45px}header{background:#12372f;color:#fff;padding:26px;border-radius:14px}h1{margin:4px 0;font-size:clamp(26px,5vw,44px);line-height:1.15}header p{margin:8px 0 0;color:#def2e9}.eyebrow{font-size:12px;letter-spacing:.12em;color:#b8e8d5;font-weight:700}.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:13px 0}.card,section{background:#fff;border:1px solid #d2e2db;border-radius:12px;padding:13px 16px}.card strong{display:block;font-size:26px;font-variant-numeric:tabular-nums}.card small{color:#45645c}.badge{color:#9e332e;font-weight:750}.filters{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}.field{display:grid;gap:4px;font-weight:650}select,input,button{font:inherit;color:inherit}select,input{background:white;border:1px solid #97b6aa;border-radius:6px;padding:7px;min-height:38px}input[type=search]{max-width:240px}input[type=checkbox]{min-height:0}#scope{margin:10px 0;min-height:1.5em}.scroll{overflow:auto;max-height:62vh;border:1px solid #d2e2db;border-radius:8px}table{width:100%;border-collapse:separate;border-spacing:0;font-variant-numeric:tabular-nums;white-space:nowrap}th,td{text-align:left;padding:9px 11px;border-bottom:1px solid #e4ece8}th{position:sticky;top:0;background:#e4f0ea;z-index:1}th button{background:none;border:0;font-weight:750;padding:0;cursor:pointer;text-align:left}th button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid #007a59;outline-offset:2px}th[aria-sort=ascending] button::after{content:' ↑'}th[aria-sort=descending] button::after{content:' ↓'}tbody tr:nth-child(2n){background:#f6f9f7}.pos{color:#9f2f24;font-weight:750}.neg{color:#0c654a;font-weight:750}.sub{font-size:12px;color:#44665a}.mono{font-variant-numeric:tabular-nums}h2{font-size:19px;margin:0 0 8px}details{margin-top:12px}details p{margin:8px 0}a{color:#08654d;text-underline-offset:.15em}.scrollnote{display:none;font-size:12px;color:#476356;margin:6px 0}@media(max-width:700px){.scrollnote{display:block}.scroll{max-height:68vh}section,header{padding:12px}.stats{grid-template-columns:1fr 1fr}header p{font-size:13px}}
 #login{max-width:420px;margin:60px auto;background:#fff;border:1px solid #d2e2db;border-radius:14px;padding:26px}#login h1{font-size:22px;color:#12372f}#login p{color:#45645c}#login input{width:100%;margin:8px 0}#login button{background:#12372f;color:#fff;border:0;border-radius:8px;padding:10px 18px;cursor:pointer;font-weight:700}#login button:hover{background:#1a4a3e}#login .err{color:#9e332e;font-weight:700;min-height:1.4em}#app{display:none}.muted{color:#45645c}
 .issuer-row{padding:9px 0;border-bottom:1px solid #e4ece8}.issuer-head{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline}.issuer-head strong{font-size:15px}.issuer-med{font-weight:750;font-variant-numeric:tabular-nums}.issuer-track{position:relative;height:18px;background:#e9f0ed;border-radius:5px;margin-top:5px}.issuer-bar{position:absolute;left:0;top:3px;height:12px;background:#12372f;border-radius:4px;min-width:2px}.issuer-range{position:absolute;top:8px;height:3px;background:#9e332e;border-radius:2px}.market-mark{position:absolute;top:0;height:18px;border-left:2px dashed #0c654a}.timeline-legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;margin:8px 0}.legend-item{display:inline-flex;align-items:center;gap:6px}.legend-swatch{display:inline-block;width:18px;height:4px;border-radius:2px}h3{font-size:16px;margin:18px 0 6px}
+.term-row{padding:10px 8px;border-bottom:1px solid #e4ece8}.term-row.wider{background:#fdf0ee;border-left:4px solid #9e332e}.term-head{display:flex;flex-wrap:wrap;gap:5px 12px;align-items:baseline}.term-head strong{font-size:15px}.term-nums{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:3px;font-variant-numeric:tabular-nums}.term-track{position:relative;height:15px;background:#e9f0ed;border-radius:5px;margin-top:6px}.term-zero{position:absolute;left:50%;top:0;height:15px;border-left:2px solid #45645c}.term-bar{position:absolute;top:3px;height:9px;border-radius:3px;min-width:2px}.term-bar.posbar{background:#9e332e}.term-bar.negbar{background:#0c654a}.term-flag{font-size:12px;font-weight:750;color:#9e332e}
 </style>
 <main>
 <div id="login">
@@ -28,6 +29,8 @@
 <p class="muted">先看发行人，再看历期变化，最后才是全部个券。只用可排名券；发行人按本期利差中位数从宽到窄排。切换上方快照日期，发行人条和个券分布会换到那一期，时间线保留全部历期并标出所选期。</p>
 <h3>本期最宽的 10 家发行人</h3>
 <div id="issuerchart"></div>
+<h3>期限对比 · 5–10 年 vs 20–30 年</h3>
+<div id="termcompare"></div>
 <h3>历期时间线 · 头部发行人中位数</h3>
 <p class="muted">本期最宽的 5 家，加上市场中位数。纵轴从 0 起，所以远高于其他人的发行人会把下面的线压低；具体数字看图例和上方条形图。</p>
 <div id="timeline"></div>
@@ -208,8 +211,64 @@ async function drawTimeline(names){
   }
   box.replaceChildren(legend,svg);
 }
+function drawTermCompare(){
+  const box=$('termcompare');
+  const ranked=A.filter(r=>r.state==='可排名'&&r.spread!=null);
+  const MED='5–10 年', LONG='20–30 年';
+  const by=new Map();
+  for(const r of ranked){
+    if(r.bucket!==MED&&r.bucket!==LONG)continue;
+    if(!by.has(r.issuer))by.set(r.issuer,{issuer:r.issuer,med:[],long:[]});
+    by.get(r.issuer)[r.bucket===MED?'med':'long'].push(r.spread);
+  }
+  const all=[...by.values()];
+  const rows=all.filter(x=>x.med.length&&x.long.length).map(x=>{
+    const med=medianOf(x.med), long=medianOf(x.long);
+    return {...x,medMedian:med,longMedian:long,diff:med-long};
+  }).sort((a,b)=>b.diff-a.diff||a.issuer.localeCompare(b.issuer));
+  const missing=all.filter(x=>!x.med.length||!x.long.length);
+  const frag=document.createDocumentFragment();
+  frag.append(elt('p','差 = 5–10 年利差中位数 − 20–30 年利差中位数。正数（红条向右）表示中期比长期更宽；负数（绿条向左）表示长期更宽，通常更常见。按差从大到小排，只用本期可排名券。','muted'));
+  frag.append(elt('p','这里是债券粗利差，不是 CDS；样本没有 1 年期，所以中期更宽也不等于真正的短期倒挂，更不是违约概率。票息、赎回条款、具体到期年和成交新旧都会影响差，一侧只有 1 只券时尤其要谨慎。发行人按数据源名称列示，相近名称没有自动合并。','muted'));
+  if(!rows.length){
+    frag.append(elt('p','本期没有同时拥有两个期限可排名券的发行人。','muted'));
+    box.replaceChildren(frag); return;
+  }
+  const wider=rows.filter(x=>x.diff>0);
+  const largestNeg=rows[rows.length-1];
+  frag.append(elt('p','本期 '+all.length+' 个发行人名称中，'+rows.length+' 个两边都有券、可以比；其中 '+wider.length+' 个中期更宽。长期更宽得最多的是 '+largestNeg.issuer+'（差 '+fmtBp(largestNeg.diff)+'）。','muted'));
+  const scale=Math.max(...rows.map(x=>Math.abs(x.diff)),10);
+  for(const x of rows){
+    const row=elt('div','','term-row'+(x.diff>0?' wider':''));
+    const head=elt('div','','term-head');
+    head.append(elt('strong',x.issuer));
+    head.append(elt('span','差 '+(x.diff>0?'+':'')+fmtBp(x.diff),x.diff>0?'pos':x.diff<0?'neg':'muted'));
+    if(x.diff>0)head.append(elt('span','中期更宽','term-flag'));
+    row.append(head);
+    const nums=elt('div','','term-nums');
+    nums.append(elt('span','5–10 年 '+fmtBp(x.medMedian)+'（'+x.med.length+' 只）'));
+    nums.append(elt('span','20–30 年 '+fmtBp(x.longMedian)+'（'+x.long.length+' 只）'));
+    if(x.med.length===1||x.long.length===1)nums.append(elt('span','一侧只有 1 只，谨慎看','sub'));
+    row.append(nums);
+    const track=elt('div','','term-track');
+    track.setAttribute('aria-hidden','true');
+    const bar=elt('div','','term-bar '+(x.diff>=0?'posbar':'negbar'));
+    const w=Math.abs(x.diff)/scale*50;
+    bar.style.width=w+'%';
+    bar.style.left=(x.diff>=0?50:50-w)+'%';
+    track.append(bar,elt('div','','term-zero'));
+    row.append(track);
+    frag.append(row);
+  }
+  if(missing.length){
+    const names=missing.map(x=>x.issuer+'（只有 '+(x.med.length?MED:LONG)+'，'+(x.med.length||x.long.length)+' 只）').join('、');
+    frag.append(elt('p','不能比的 '+missing.length+' 个：'+names+'。缺一侧就不补数、不猜。','muted'));
+  }
+  box.replaceChildren(frag);
+}
 function drawAllCharts(){
   const top=drawIssuers();
+  drawTermCompare();
   drawChart();
   drawTimeline(top.slice(0,5).map(x=>x.issuer));
 }
