@@ -109,11 +109,11 @@ def atomic(path,data):
     finally:
         if os.path.exists(name): os.unlink(name)
 
-def run(input_file=None):
+def run(input_file=None, now=None):
     os.umask(0o077); OUT.mkdir(exist_ok=True,parents=True,mode=0o700)
     with (OUT/'.update.lock').open('a') as lock:
         fcntl.flock(lock,fcntl.LOCK_EX)
-        now=dt.datetime.now(dt.timezone.utc)
+        now=now or dt.datetime.now(dt.timezone.utc)
         if input_file:
             with input_file.open('rb') as f: raw=f.read(MAX_SIZE+1)
         else:
